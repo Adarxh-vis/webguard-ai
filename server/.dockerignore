@@ -1,0 +1,149 @@
+# ─────────────────────────────────────────────
+# Version control & IDE
+# ─────────────────────────────────────────────
+.git
+.gitignore
+.gitattributes
+.github
+.vscode
+.idea
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ─────────────────────────────────────────────
+# Python
+# ─────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# ─────────────────────────────────────────────
+# Virtual environments
+# ─────────────────────────────────────────────
+.venv
+venv/
+ENV/
+env/
+env.bak/
+venv.bak/
+.python-version
+
+# ─────────────────────────────────────────────
+# Environment files (secrets must not enter image)
+# ─────────────────────────────────────────────
+.env
+.env.local
+.env.*.local
+.env.development.local
+.env.production.local
+.env.staging.local
+!.env.example
+!.env.test
+!.env.production.example
+
+# ─────────────────────────────────────────────
+# Testing & coverage
+# ─────────────────────────────────────────────
+tests/
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+*.cover
+.hypothesis/
+
+# ─────────────────────────────────────────────
+# Linting & type-check caches
+# ─────────────────────────────────────────────
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.ruff_cache/
+.pytype/
+.pyre/
+
+# ─────────────────────────────────────────────
+# Logs
+# ─────────────────────────────────────────────
+logs/
+*.log
+*.log.*
+
+# ─────────────────────────────────────────────
+# Runtime data (mounts at runtime instead)
+# ─────────────────────────────────────────────
+reports/
+tmp/
+data/
+datasets/
+*.sqlite3
+*.db
+*.sqlite
+
+# ─────────────────────────────────────────────
+# ML artifacts — mount via volume, don't bake in
+# (uncomment if you want to bake the model in)
+# ─────────────────────────────────────────────
+# models/*.joblib
+# models/*.pkl
+# models/*.onnx
+
+# ─────────────────────────────────────────────
+# Documentation (not needed at runtime)
+# ─────────────────────────────────────────────
+README.md
+CHANGELOG.md
+CONTRIBUTING.md
+LICENSE
+docs/
+
+# ─────────────────────────────────────────────
+# Docker & Compose
+# ─────────────────────────────────────────────
+Dockerfile
+Dockerfile.worker
+.dockerignore
+docker-compose*.yml
+docker-compose*.yaml
+
+# ─────────────────────────────────────────────
+# CI / CD
+# ─────────────────────────────────────────────
+.github/
+.gitlab-ci.yml
+.circleci/
+Jenkinsfile
+
+# ─────────────────────────────────────────────
+# Editor temp files
+# ─────────────────────────────────────────────
+*.bak
+*.tmp
+*.temp
+.cache/
+.temp/
+.tmp/

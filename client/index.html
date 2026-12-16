@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+
+    <title>WebGuard AI — Unified Security & Threat Intelligence</title>
+
+    <meta
+      name="description"
+      content="Detect phishing URLs and audit web applications for vulnerabilities in one unified platform. ML-powered threat detection meets OWASP-aligned security scanning."
+    />
+    <meta name="author" content="WebGuard AI" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="WebGuard AI — Unified Security & Threat Intelligence" />
+    <meta
+      property="og:description"
+      content="Detect phishing URLs and audit web applications for vulnerabilities in one unified platform."
+    />
+    <meta property="og:image" content="/og-image.png" />
+    <meta property="og:url" content="https://webguard.ai" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="WebGuard AI" />
+    <meta
+      name="twitter:description"
+      content="Unified Phishing Detection & Vulnerability Audit Suite"
+    />
+    <meta name="twitter:image" content="/og-image.png" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+
+    <script>
+      (function () {
+        try {
+          var theme = localStorage.getItem("webguard-theme");
+          var prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+          var isDark = theme === "dark" || (!theme && prefersDark);
+          document.documentElement.classList.toggle("dark", isDark);
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="min-h-screen bg-background font-sans antialiased">
+    <div id="root"></div>
+    <noscript>
+      <div style="padding: 2rem; font-family: sans-serif; text-align: center">
+        <h1>JavaScript Required</h1>
+        <p>WebGuard AI requires JavaScript to run. Please enable it in your browser.</p>
+      </div>
+    </noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

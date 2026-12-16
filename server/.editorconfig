@@ -1,0 +1,127 @@
+# ═════════════════════════════════════════════════════════════
+# WebGuard AI — Editor configuration
+# https://editorconfig.org/
+# ═════════════════════════════════════════════════════════════
+
+root = true
+
+# ─────────────────────────────────────────────
+# Defaults
+# ─────────────────────────────────────────────
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+max_line_length = 100
+
+# ─────────────────────────────────────────────
+# Python
+# ─────────────────────────────────────────────
+[*.py]
+indent_size = 4
+max_line_length = 100
+
+[*.{pyi}]
+indent_size = 4
+
+# ─────────────────────────────────────────────
+# Web
+# ─────────────────────────────────────────────
+[*.{js,jsx,ts,tsx,mjs,cjs}]
+indent_size = 2
+max_line_length = 100
+
+[*.{json,jsonc}]
+indent_size = 2
+max_line_length = 200
+
+[*.{html,htm}]
+indent_size = 2
+max_line_length = 120
+
+[*.{css,scss,sass,less}]
+indent_size = 2
+max_line_length = 120
+
+[*.{vue,svelte}]
+indent_size = 2
+
+# ─────────────────────────────────────────────
+# Config & data
+# ─────────────────────────────────────────────
+[*.{yml,yaml}]
+indent_size = 2
+max_line_length = 120
+
+[*.toml]
+indent_size = 2
+
+[*.ini]
+indent_size = 4
+
+[*.{cfg,conf}]
+indent_size = 4
+
+[*.env*]
+indent_size = 4
+
+# ─────────────────────────────────────────────
+# Docs
+# ─────────────────────────────────────────────
+[*.md]
+trim_trailing_whitespace = false
+max_line_length = off
+
+[*.{rst,adoc}]
+trim_trailing_whitespace = false
+max_line_length = off
+
+# ─────────────────────────────────────────────
+# Scripts & shells
+# ─────────────────────────────────────────────
+[*.sh]
+indent_size = 4
+end_of_line = lf
+switch_case_indent = true
+binary_next_line = true
+
+[*.{bash,zsh}]
+indent_size = 4
+
+[Makefile]
+indent_style = tab
+indent_size = 4
+
+# ─────────────────────────────────────────────
+# Docker
+# ─────────────────────────────────────────────
+[{Dockerfile,Dockerfile.*,*.dockerfile}]
+indent_size = 4
+
+[docker-compose*.{yml,yaml}]
+indent_size = 2
+
+# ─────────────────────────────────────────────
+# SQL
+# ─────────────────────────────────────────────
+[*.sql]
+indent_size = 4
+max_line_length = 120
+
+# ─────────────────────────────────────────────
+# Git
+# ─────────────────────────────────────────────
+[*.{gitignore,gitattributes}]
+indent_size = 4
+
+# ─────────────────────────────────────────────
+# Lockfiles (don't touch)
+# ─────────────────────────────────────────────
+[{package-lock.json,npm-shrinkwrap.json,pnpm-lock.yaml,yarn.lock,poetry.lock,Pipfile.lock}]
+indent_style = unset
+indent_size = unset
+insert_final_newline = unset
+trim_trailing_whitespace = unset

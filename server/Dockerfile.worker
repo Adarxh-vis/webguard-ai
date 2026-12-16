@@ -1,0 +1,91 @@
+# ═════════════════════════════════════════════════════════════
+# WebGuard AI — Celery Worker Dockerfile
+# Multi-stage build: builder → runtime
+# Shares base with API but runs Celery instead of Uvicorn
+# ═════════════════════════════════════════════════════════════
+
+# ─────────────────────────────────────────────
+# Stage 1: Builder
+# ─────────────────────────────────────────────
+FROM python:3.11-slim-bookworm AS builder
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    gcc \
+    g++ \
+    libpq-dev \
+    libffi-dev \
+    libssl-dev \
+    libxml2-dev \
+    libxslt1-dev \
+    zlib1g-dev \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+RUN python -m venv /opt/venv
+ENV PATH="/opt/venv/bin:$PATH"
+
+COPY requirements.txt ./
+RUN pip install --upgrade pip setuptools wheel && \
+    pip install -r requirements.txt
+
+# ─────────────────────────────────────────────
+# Stage 2: Runtime
+# ─────────────────────────────────────────────
+FROM python:3.11-slim-bookworm AS runtime
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PYTHONPATH=/app \
+    PATH="/opt/venv/bin:$PATH" \
+    APP_HOME=/app
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    curl \
+    libpq5 \
+    libxml2 \
+    libxslt1.1 \
+    ca-certificates \
+    dnsutils \
+    && rm -rf /var/lib/apt/lists/* \
+    && update-ca-certificates
+
+RUN groupadd --gid 1000 webguard && \
+    useradd --uid 1000 --gid webguard --shell /bin/bash --create-home webguard
+
+WORKDIR /app
+
+COPY --from=builder /opt/venv /opt/venv
+
+COPY --chown=webguard:webguard app ./app
+COPY --chown=webguard:webguard alembic ./alembic
+COPY --chown=webguard:webguard alembic.ini ./alembic.ini
+COPY --chown=webguard:webguard scripts ./scripts
+COPY --chown=webguard:webguard models ./models
+
+RUN mkdir -p /app/reports /app/logs /app/tmp && \
+    chown -R webguard:webguard /app
+
+USER webguard
+
+# Celery has no HTTP port — expose Flower-friendly range if needed
+EXPOSE 5555
+
+# Healthcheck — celery inspect ping against our app
+HEALTHCHECK --interval=30s --timeout=10s --start-period=30s --retries=3 \
+    CMD celery -A app.tasks.celery_app inspect ping -d celery@$(hostname) || exit 1
+
+COPY --chown=webguard:webguard scripts/worker-entrypoint.sh /usr/local/bin/worker-entrypoint.sh
+RUN chmod +x /usr/local/bin/worker-entrypoint.sh
+
+ENTRYPOINT ["/usr/local/bin/worker-entrypoint.sh"]
+
+# Default command — override in compose for concurrency tuning
+CMD ["celery", "-A", "app.tasks.celery_app", "worker", "--loglevel=info", "--concurrency=4", "--max-tasks-per-child=100", "--without-gossip", "--without-mingle", "--without-heartbeat"]

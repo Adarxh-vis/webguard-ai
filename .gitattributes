@@ -1,0 +1,60 @@
+# ═════════════════════════════════════════════════════════════
+# WebGuard AI — Git attributes
+# ═════════════════════════════════════════════════════════════
+
+# ─────────────────────────────────────────────
+# Default — normalize all text to LF in repo, native on checkout
+# ─────────────────────────────────────────────
+* text=auto eol=lf
+
+# ─────────────────────────────────────────────
+# Explicit text files (LF on all platforms)
+# ─────────────────────────────────────────────
+*.py       text eol=lf
+*.pyi      text eol=lf
+*.toml     text eol=lf
+*.ini      text eol=lf
+*.cfg      text eol=lf
+*.yaml     text eol=lf
+*.yml      text eol=lf
+*.json     text eol=lf
+*.md       text eol=lf
+*.rst      text eol=lf
+*.txt      text eol=lf
+*.sh       text eol=lf
+*.bash     text eol=lf
+*.zsh      text eol=lf
+*.env      text eol=lf
+*.env.*    text eol=lf
+Dockerfile text eol=lf
+Makefile   text eol=lf
+*.sql      text eol=lf
+*.mako     text eol=lf
+*.html     text eol=lf
+*.css      text eol=lf
+*.js       text eol=lf
+*.ts       text eol=lf
+*.tsx      text eol=lf
+*.jsx      text eol=lf
+
+# ─────────────────────────────────────────────
+# Binary files — never normalize, never diff
+# ─────────────────────────────────────────────
+*.png       binary
+*.jpg       binary
+*.jpeg      binary
+*.gif       binary
+*.webp      binary
+*.ico       binary
+*.pdf       binary
+*.zip       binary
+*.tar       binary
+*.tar.gz    binary
+*.tgz       binary
+*.gz        binary
+*.bz2       binary
+*.7z        binary
+*.rar       binary
+*.woff      binary
+*.woff2     binary
+*.ttf       binary

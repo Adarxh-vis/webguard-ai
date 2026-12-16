@@ -1,0 +1,3 @@
+# PEP 561 marker file.
+# Presence of this file signals to type checkers (mypy, pyright) that this
+# package ships inline type annotations and should be treated as typed.

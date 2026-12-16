@@ -1,0 +1,196 @@
+name: webguard-ai
+
+services:
+  # ============================================================
+  # Data Layer  (MySQL runs locally — only Redis in Docker)
+  # ============================================================
+  redis:
+    image: redis:7-alpine
+    container_name: webguard-redis
+    restart: unless-stopped
+    command: >
+      redis-server
+      --appendonly yes
+      --appendfsync everysec
+      --maxmemory 256mb
+      --maxmemory-policy allkeys-lru
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+    networks:
+      - webguard-net
+
+  # ============================================================
+  # Application Layer
+  # ============================================================
+  api:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+      target: runtime
+    container_name: webguard-api
+    restart: unless-stopped
+    env_file:
+      - ./server/.env
+    environment:
+      DATABASE_URL: mysql+aiomysql://${MYSQL_USER:-root}:${MYSQL_PASSWORD:-}@host.docker.internal:3306/${MYSQL_DB:-webguard}
+      DATABASE_SYNC_URL: mysql+pymysql://${MYSQL_USER:-root}:${MYSQL_PASSWORD:-}@host.docker.internal:3306/${MYSQL_DB:-webguard}
+      REDIS_URL: redis://redis:6379/0
+      REDIS_BROKER_URL: redis://redis:6379/1
+      REDIS_RESULT_BACKEND: redis://redis:6379/2
+      HOST: 0.0.0.0
+      PORT: 8000
+    ports:
+      - "${API_PORT:-8000}:8000"
+    depends_on:
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./server/app:/app/app:ro
+      - ./server/alembic:/app/alembic:ro
+      - ./server/models:/app/models:ro
+      - reports_data:/app/reports
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/v1/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    networks:
+      - webguard-net
+
+  worker:
+    build:
+      context: ./server
+      dockerfile: Dockerfile.worker
+      target: runtime
+    container_name: webguard-worker
+    restart: unless-stopped
+    command: celery -A app.tasks.celery_app worker --loglevel=info --concurrency=4 --max-tasks-per-child=100
+    env_file:
+      - ./server/.env
+    environment:
+      DATABASE_URL: mysql+aiomysql://${MYSQL_USER:-root}:${MYSQL_PASSWORD:-}@host.docker.internal:3306/${MYSQL_DB:-webguard}
+      DATABASE_SYNC_URL: mysql+pymysql://${MYSQL_USER:-root}:${MYSQL_PASSWORD:-}@host.docker.internal:3306/${MYSQL_DB:-webguard}
+      REDIS_URL: redis://redis:6379/0
+      REDIS_BROKER_URL: redis://redis:6379/1
+      REDIS_RESULT_BACKEND: redis://redis:6379/2
+    depends_on:
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./server/app:/app/app:ro
+      - ./server/models:/app/models:ro
+      - reports_data:/app/reports
+    networks:
+      - webguard-net
+
+  # ═════════════════════════════════════════════════════════════
+  # Optional — Task Monitoring
+  # ═════════════════════════════════════════════════════════════
+  flower:
+    build:
+      context: ./server
+      dockerfile: Dockerfile.worker
+      target: runtime
+    container_name: webguard-flower
+    restart: unless-stopped
+    command: celery -A app.tasks.celery_app flower --port=5555 --url_prefix=flower
+    env_file:
+      - ./server/.env
+    environment:
+      REDIS_BROKER_URL: redis://redis:6379/1
+      REDIS_RESULT_BACKEND: redis://redis:6379/2
+    ports:
+      - "${FLOWER_PORT:-5555}:5555"
+    depends_on:
+      redis:
+        condition: service_healthy
+      worker:
+        condition: service_started
+    profiles:
+      - monitoring
+    networks:
+      - webguard-net
+
+  # ═════════════════════════════════════════════════════════════
+  # Optional — Local S3-compatible storage for reports
+  # ═════════════════════════════════════════════════════════════
+  minio:
+    image: minio/minio:latest
+    container_name: webguard-minio
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_PASSWORD:-minioadmin}
+    ports:
+      - "${MINIO_PORT:-9000}:9000"
+      - "${MINIO_CONSOLE_PORT:-9001}:9001"
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    profiles:
+      - storage
+    networks:
+      - webguard-net
+
+  # ═════════════════════════════════════════════════════════════
+  # Frontend (dev mode — Vite dev server)
+  # ═════════════════════════════════════════════════════════════
+  client:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+      target: development
+    container_name: webguard-client
+    restart: unless-stopped
+    environment:
+      VITE_API_URL: http://localhost:8000
+      VITE_WS_URL: ws://localhost:8000
+      VITE_ENABLE_MOCK_API: "false"
+      VITE_ENV: development
+    ports:
+      - "${CLIENT_PORT:-5173}:5173"
+    volumes:
+      - ./client/src:/app/src:ro
+      - ./client/public:/app/public:ro
+      - ./client/index.html:/app/index.html:ro
+      - ./client/vite.config.ts:/app/vite.config.ts:ro
+    depends_on:
+      api:
+        condition: service_healthy
+    profiles:
+      - client
+    networks:
+      - webguard-net
+
+# ═════════════════════════════════════════════════════════════
+# Volumes
+# ═════════════════════════════════════════════════════════════
+volumes:
+  redis_data:
+    driver: local
+  reports_data:
+    driver: local
+  minio_data:
+    driver: local
+
+# ═════════════════════════════════════════════════════════════
+# Networks
+# ═════════════════════════════════════════════════════════════
+networks:
+  webguard-net:
+    driver: bridge
